@@ -28,6 +28,7 @@ class CanvasViewModel {
 
     func updateShapePosition(id: UUID, position: CGPoint) {
         guard let i = shapes.firstIndex (where: { $0.id == id }) else { return }
+        selectShape(id: id)
         shapes[i].position = position
     }
 
@@ -39,11 +40,16 @@ class CanvasViewModel {
     }
 
     func selectShape(id: UUID) {
+        guard selectedShapeId != id else { return }
         selectedShapeId = id
     }
 
     func clearCanvas() {
         shapes.removeAll()
         selectedShapeId = nil
+    }
+
+    func color(for shape: ComposableShape) -> Color? {
+        shapes.first { $0 == shape }?.color
     }
 }

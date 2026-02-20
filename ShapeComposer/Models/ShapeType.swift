@@ -7,8 +7,10 @@
 
 import SwiftUI
 
-enum ShapeType: String, CaseIterable {
+enum ShapeType: String, CaseIterable, Identifiable {
     case circle, rectangle, roundedRectangle, triangle, star, heart
+
+    var id: String { self.rawValue }
 
     var displayName: String {
         switch self {
@@ -27,20 +29,20 @@ enum ShapeType: String, CaseIterable {
         }
     }
 
-    var preview: any Shape {
+    var preview: AnyShape {
         switch self {
         case .circle:
-            Circle()
+            AnyShape(Circle())
         case .rectangle:
-            Rectangle()
+            AnyShape(Rectangle())
         case .roundedRectangle:
-            RoundedRectangle(cornerRadius: 12)
+            AnyShape(RoundedRectangle(cornerRadius: 12))
         case .triangle:
-            Triangle()
+            AnyShape(Triangle())
         case .star:
-            Star()
+            AnyShape(Star())
         case .heart:
-            Heart()
+            AnyShape(Heart())
         }
     }
 }
