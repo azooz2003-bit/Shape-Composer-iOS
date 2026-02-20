@@ -42,7 +42,7 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    func canvasTools () -> some View {
+    func canvasTools() -> some View {
         Button {
             showShapePicker = true
         } label: {
@@ -59,6 +59,7 @@ struct ContentView: View {
             canvasVM.clearCanvas()
         }
         .tint(.red)
+        .disabled(canvasVM.shapes.isEmpty)
     }
 }
 
