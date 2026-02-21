@@ -16,7 +16,7 @@ struct CanvasView: View {
                 .fill(.white)
 
             if canvasVM.shapes.isEmpty {
-                ContentUnavailableView("Tap + to add shapes", systemImage: "square.on.circle")
+                ContentUnavailableView("Add shapes", systemImage: "square.on.circle")
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(canvasVM.shapes) { shape in

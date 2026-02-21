@@ -37,11 +37,11 @@ struct ColorPickerView: View {
                                     }
                             }
                         }
+                        .padding(.top)
                     }
-                    .padding()
+                    .padding(.horizontal, 18)
                 }
             }
-            .padding()
             .navigationTitle("Choose Color")
             .navigationBarTitleDisplayMode(.inline)
             .scrollEdgeEffectStyle(.soft, for: .vertical)

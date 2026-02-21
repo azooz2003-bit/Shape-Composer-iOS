@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Photos
 
 @Observable
 class CanvasViewModel {
@@ -52,4 +53,47 @@ class CanvasViewModel {
     func color(for shape: ComposableShape) -> Color? {
         shapes.first { $0 == shape }?.color
     }
+
+    // MARK: Photo Saving
+
+    enum SaveError: LocalizedError {
+        case imageCreationFailed, photoLibraryAccessNotGranted, imageSavingFailed(Error)
+    }
+
+    @ViewBuilder
+    private func renderableCanvas() -> some View {
+        ZStack {
+            Color.white
+
+            ForEach(shapes) { shape in
+                ShapeItemView(shape: shape)
+                    .position(shape.position)
+            }
+        }
+        .frame(width: 400, height: 500)
+        // TODO: use real screen width
+    }
+
+    func saveToPhotos() async throws(SaveError) {
+        let renderer = ImageRenderer(content: renderableCanvas())
+        renderer.scale = 3.0
+        guard let image = renderer.uiImage else {
+            throw .imageCreationFailed
+        }
+
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+
+        guard status == .authorized else {
+            throw .photoLibraryAccessNotGranted
+        }
+
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            }
+        } catch (let err) {
+            throw .imageSavingFailed(err)
+        }
+    }
+
 }

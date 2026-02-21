@@ -7,10 +7,23 @@
 
 import SwiftUI
 
+typealias SaveError = CanvasViewModel.SaveError
+
 struct ContentView: View {
     @State var canvasVM = CanvasViewModel()
     @State var selectedShapeColorSelection: ComposableShape?
     @State var showShapePicker = false
+    @State var saveError: SaveError?
+
+    var hasSaveError: Binding<Bool> {
+        Binding(get: {
+            saveError != nil
+        }, set: { hasSaveError in
+            if !hasSaveError {
+                saveError = nil
+            }
+        })
+    }
 
     var body: some View {
         CanvasView(canvasVM: canvasVM)
@@ -27,6 +40,9 @@ struct ContentView: View {
                 ColorPickerView(canvasVM: canvasVM, selectedColor: $0.color)
                     .presentationDetents([.medium])
             }
+            .alert(isPresented: hasSaveError, error: saveError) {
+                Button(role: .cancel) {}
+            }
     }
 
     @ViewBuilder
@@ -36,9 +52,10 @@ struct ContentView: View {
         Spacer()
 
         Button("", systemImage: "square.and.arrow.down.fill") {
-
+            saveToPhotos()
         }
         .tint(.blue)
+        .disabled(canvasVM.shapes.isEmpty)
     }
 
     @ViewBuilder
@@ -60,6 +77,16 @@ struct ContentView: View {
         }
         .tint(.red)
         .disabled(canvasVM.shapes.isEmpty)
+    }
+
+    private func saveToPhotos() {
+        Task {
+            do {
+                try await canvasVM.saveToPhotos()
+            } catch let error as SaveError {
+                saveError = error
+            }
+        }
     }
 }
 
